@@ -1,70 +1,46 @@
-# Getting Started with Create React App
+# sharpartgames.com
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Portfolio site for Ryan Latimer / Sharp Art Games, built with [Astro](https://astro.build).
 
-## Available Scripts
+## Run it locally
 
-In the project directory, you can run:
+```sh
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static site in dist/
+```
 
-### `npm start`
+## Add or edit a project
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Each project is one Markdown file in `src/content/projects/`. Copy an existing one and change the front matter:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Field      | What it does                                                       |
+| ---------- | ------------------------------------------------------------------ |
+| `title`    | Project name                                                       |
+| `kind`     | `game` or `software` (decides which section it shows in)           |
+| `order`    | Position within its section, lowest first                          |
+| `summary`  | One or two sentences shown on the home page                        |
+| `status`   | e.g. `Early prototype`, `Live`                                     |
+| `role`     | What you did on it                                                 |
+| `stack`    | List of tools and languages                                        |
+| `links`    | Optional buttons: `- label: Play on itch.io` / `href: https://...` |
+| `image`    | Optional screenshot in `public/`, e.g. `/images/hook-and-shoot.png` |
+| `imageAlt` | Description of the screenshot                                      |
 
-### `npm test`
+The body below the front matter becomes the project's own page.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Your name, GitHub, email and LinkedIn are set in `src/site.ts`.
 
-### `npm run build`
+## Deploying
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Pushing to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). `public/CNAME` points it at sharpartgames.com.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+One-time setup:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. In the repo on GitHub, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. At your domain registrar, add DNS records for `sharpartgames.com`:
+   - Four `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - A `CNAME` record for `www` pointing to `rlatsharp.github.io`
+3. Back in **Settings → Pages**, enter `sharpartgames.com` as the custom domain and tick **Enforce HTTPS** once it's available.
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+GitHub Pages on a private repository needs a paid GitHub plan. On a free plan, make this repo public (nothing in it is secret).

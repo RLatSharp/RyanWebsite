@@ -1,0 +1,135 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TestRange from '../components/TestRange.astro';
+import GameRow from '../components/GameRow.astro';
+import SoftwareRow from '../components/SoftwareRow.astro';
+import { site } from '../site';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const games = all.filter((p) => p.data.kind === 'game');
+const software = all.filter((p) => p.data.kind === 'software');
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Ryan Latimer makes games and the software behind them.</h1>
+      <p class="lede">
+        I design and program fast, mechanics-first games, and build the web tools and backend
+        services that go with them. Everything here is a work in progress, shown as it stands.
+      </p>
+    </div>
+    <TestRange />
+  </section>
+
+  <section id="games" class="section wrap" aria-labelledby="games-title">
+    <div class="section-head">
+      <h2 id="games-title">Games</h2>
+      <p>Prototypes in active development. The gray boxes are what they really look like right now.</p>
+    </div>
+    <div class="games">
+      {games.map((p) => <GameRow project={p} />)}
+    </div>
+  </section>
+
+  <section id="software" class="section wrap" aria-labelledby="software-title">
+    <div class="section-head">
+      <h2 id="software-title">Software</h2>
+      <p>Web apps and services, from a live draft tool to a backend for player data.</p>
+    </div>
+    <div>
+      {software.map((p) => <SoftwareRow project={p} />)}
+    </div>
+  </section>
+
+  <section id="about" class="section wrap about" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <div class="about-text">
+      <p>
+        I got into computers by fixing a broken Craigslist PC so I could keep playing League of
+        Legends, and that turned into years of IT work at a managed service provider. Along the way
+        I went back to school for Data Science at UC Riverside.
+      </p>
+      <p>
+        Now I spend my time on game design and the systems that support it: movement and combat
+        mechanics in Godot, real-time servers in Go, and full-stack web apps in TypeScript. I like
+        reading a messy system, finding what makes it tick, and tuning it until it feels right.
+      </p>
+      <p>
+        You can find my code on <a href={site.github}>GitHub</a>{
+          site.email && (
+            <>
+              {' '}or reach me at <a href={`mailto:${site.email}`}>{site.email}</a>
+            </>
+          )
+        }.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(2.5rem, 8vw, 6rem);
+  }
+
+  h1 {
+    font-size: var(--s4);
+    font-variation-settings: 'wdth' 125;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
+    max-width: 16ch;
+  }
+
+  .lede {
+    margin-top: 1.5rem;
+    margin-bottom: clamp(2rem, 6vw, 3.5rem);
+    font-size: var(--s1);
+    line-height: 1.45;
+    max-width: 52ch;
+    color: var(--muted);
+  }
+
+  .section {
+    padding-top: clamp(4rem, 10vw, 7rem);
+    scroll-margin-top: 1rem;
+  }
+
+  .section-head {
+    margin-bottom: clamp(2rem, 5vw, 3rem);
+  }
+
+  .section h2 {
+    font-size: var(--s3);
+    font-variation-settings: 'wdth' 125;
+  }
+
+  .section-head p {
+    margin-top: 0.6rem;
+    color: var(--muted);
+  }
+
+  .games {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 1rem clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .about-text {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (max-width: 44rem) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
