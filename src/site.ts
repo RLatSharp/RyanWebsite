@@ -7,5 +7,5 @@ export const site = {
   github: 'https://github.com/RLatSharp',
   // Add these to show them in the footer and on the About section.
   email: 'ryan@sharpartgames.com',
-  linkedin: '', // e.g. 'https://www.linkedin.com/in/...'
+  linkedin: 'https://www.linkedin.com/in/ryan-latimer-3213a7110/',
 };
