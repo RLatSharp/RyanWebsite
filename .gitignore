@@ -25,3 +25,7 @@ yarn-error.log*
 # astro
 /dist
 /.astro
+
+# editors
+/.idea
+/.vscode
