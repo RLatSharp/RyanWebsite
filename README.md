@@ -33,7 +33,7 @@ Your name, GitHub, email and LinkedIn are set in `src/site.ts`.
 
 ## Deploying
 
-Pushing to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). `public/CNAME` points it at sharpartgames.com.
+Pushing to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). Because Pages deploys through GitHub Actions, the custom domain must be set in **Settings → Pages**; `public/CNAME` alone is not enough.
 
 One-time setup:
 
