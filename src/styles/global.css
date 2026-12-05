@@ -1,0 +1,133 @@
+/*
+  Sharp Art Games: a gray-box test range.
+  Concrete grays like an untextured blockout level, one cyan "stasis" accent.
+*/
+:root {
+  --concrete: #d8dad9;   /* page */
+  --slab: #e9eae8;       /* raised surfaces */
+  --block: #b9bdbe;      /* gray-box geometry, grid lines */
+  --shadow: #8e9497;     /* block shading */
+  --graphite: #23282c;   /* text */
+  --muted: #4c5459;      /* secondary text */
+  --stasis: #1aa3c2;     /* accent fill */
+  --stasis-ink: #0b6378; /* accent for text on concrete */
+
+  --display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  /* Type scale: 16px base, ratio ~1.333 */
+  --s-1: 0.875rem;
+  --s0: 1.0625rem;
+  --s1: 1.333rem;
+  --s2: 1.777rem;
+  --s3: 2.369rem;
+  --s4: clamp(2.6rem, 7vw, 5.6rem);
+
+  --measure: 66ch;
+  --page: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--concrete);
+  color: var(--graphite);
+  font-family: var(--body);
+  font-size: var(--s0);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-variation-settings: 'wdth' 112;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--stasis-ink);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--graphite);
+}
+
+:focus-visible {
+  outline: 3px solid var(--stasis);
+  outline-offset: 3px;
+}
+
+code {
+  font-size: 0.92em;
+  background: var(--slab);
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--page));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -3rem;
+  background: var(--graphite);
+  color: var(--slab);
+  padding: 0.5rem 0.9rem;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* The blockout grid used as a texture across the site */
+.grid-texture {
+  background-color: var(--slab);
+  background-image:
+    linear-gradient(var(--block) 1px, transparent 1px),
+    linear-gradient(90deg, var(--block) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

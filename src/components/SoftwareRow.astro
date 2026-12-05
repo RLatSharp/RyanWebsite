@@ -1,0 +1,63 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, status, role, stack } = project.data;
+const href = `/projects/${project.id}/`;
+---
+
+<article class="tool">
+  <div class="head">
+    <h3><a href={href}>{title}</a></h3>
+    <p class="status">{status}</p>
+  </div>
+  <div class="body">
+    <p>{summary}</p>
+    <p class="meta">{role}. Built with {stack.join(', ')}.</p>
+  </div>
+</article>
+
+<style>
+  .tool {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 0.75rem clamp(1.25rem, 4vw, 3rem);
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--block);
+  }
+
+  h3 {
+    font-size: var(--s2);
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+  }
+
+  .status {
+    margin-top: 0.35rem;
+    color: var(--stasis-ink);
+    font-weight: 700;
+  }
+
+  .meta {
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 44rem) {
+    .tool {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

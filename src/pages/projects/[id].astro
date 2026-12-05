@@ -1,0 +1,139 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, summary, status, role, stack, links, kind, image, imageAlt } = project.data;
+const { Content } = await render(project);
+const back = kind === 'game' ? '/#games' : '/#software';
+---
+
+<Base title={title} description={summary}>
+  <article class="wrap project">
+    <a class="back" href={back}>All {kind === 'game' ? 'games' : 'software'}</a>
+    <h1>{title}</h1>
+    <p class="summary">{summary}</p>
+
+    <dl class="facts">
+      <div><dt>Status</dt><dd>{status}</dd></div>
+      <div><dt>Role</dt><dd>{role}</dd></div>
+      <div><dt>Built with</dt><dd>{stack.join(', ')}</dd></div>
+    </dl>
+
+    {
+      links.length > 0 && (
+        <ul class="links">
+          {links.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {image && <img class="hero-img" src={image} alt={imageAlt ?? ''} />}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .project {
+    padding-top: clamp(2rem, 6vw, 4rem);
+  }
+
+  .back {
+    font-weight: 700;
+  }
+
+  h1 {
+    margin-top: 1.5rem;
+    font-size: var(--s4);
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: -0.02em;
+  }
+
+  .summary {
+    margin-top: 1.25rem;
+    font-size: var(--s1);
+    line-height: 1.45;
+    max-width: 56ch;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3rem;
+    margin: 2rem 0 0;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--block);
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: var(--s-1);
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-weight: 700;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+
+  .links a {
+    display: inline-block;
+    padding: 0.55rem 1rem;
+    background: var(--graphite);
+    color: var(--slab);
+    border-radius: 4px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    background: var(--stasis-ink);
+  }
+
+  .hero-img {
+    display: block;
+    width: 100%;
+    margin-top: 2.5rem;
+    border-radius: 4px;
+  }
+
+  .prose {
+    margin-top: 3rem;
+    max-width: var(--measure);
+  }
+
+  .prose :global(h2) {
+    font-size: var(--s2);
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .prose :global(p),
+  .prose :global(ul) {
+    margin-bottom: 1rem;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 0.4rem;
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/atkinson-hyperlegible-next/400.css';
+import '@fontsource/atkinson-hyperlegible-next/700.css';
+import '../styles/global.css';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} | ${site.studio}` : `${site.name} | ${site.studio}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+const isHome = path === '/';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#d8dad9" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="brand" href="/" aria-current={isHome ? 'page' : undefined}>
+        <span class="brand-mark" aria-hidden="true"></span>
+        {site.studio}
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#games">Games</a></li>
+          <li><a href="/#software">Software</a></li>
+          <li><a href="/#about">About</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>{site.name}, {site.studio}</p>
+        <ul>
+          {site.email && <li><a href={`mailto:${site.email}`}>Email</a></li>}
+          <li><a href={site.github}>GitHub</a></li>
+          {site.linkedin && <li><a href={site.linkedin}>LinkedIn</a></li>}
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    padding-block: 1.25rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--display);
+    font-variation-settings: 'wdth' 125;
+    font-weight: 800;
+    font-size: var(--s1);
+    color: var(--graphite);
+    text-decoration: none;
+  }
+
+  /* A tiny gray block with a lit top face */
+  .brand-mark {
+    width: 1.1rem;
+    height: 1.1rem;
+    background: linear-gradient(var(--stasis) 0 30%, var(--shadow) 30%);
+    border-radius: 2px;
+  }
+
+  nav ul,
+  .site-footer ul {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    color: var(--graphite);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+  }
+
+  .site-footer {
+    margin-top: clamp(4rem, 10vw, 8rem);
+    border-top: 1px solid var(--block);
+    padding-block: 2rem 3rem;
+    color: var(--muted);
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>

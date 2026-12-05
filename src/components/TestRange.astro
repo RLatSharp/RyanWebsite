@@ -1,0 +1,127 @@
+---
+// A gray-box test range drawn in one-point perspective: a grid floor, a few
+// untextured blocks, and one block frozen mid-air in stasis.
+const W = 1200;
+const H = 400;
+const vx = W / 2; // vanishing point x
+const hz = 40; // horizon y
+const f = H - hz; // floor at depth 1 lands on the bottom edge
+const cam = 1; // camera height in world units
+
+const px = (X: number, Z: number) => vx + (f * X) / Z;
+const py = (Y: number, Z: number) => hz + (f * (cam - Y)) / Z;
+const pt = (X: number, Y: number, Z: number) => `${px(X, Z).toFixed(1)},${py(Y, Z).toFixed(1)}`;
+
+// Floor grid
+const depths = [1, 1.25, 1.6, 2, 2.6, 3.4, 4.6, 6.4, 9, 14, 24];
+const lanes = Array.from({ length: 31 }, (_, i) => (i - 15) / 3);
+const far = 60;
+
+type Box = { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; frozen?: boolean };
+const boxes: Box[] = [
+  { x0: 2.3, x1: 3.3, z0: 3.6, z1: 4.4, y0: 0, y1: 1.5 }, // wall
+  { x0: -2.6, x1: -1.6, z0: 2.4, z1: 3.2, y0: 0, y1: 0.55 }, // low block
+  { x0: -0.95, x1: -0.6, z0: 3.2, z1: 3.55, y0: 0, y1: 0.35 }, // crate
+  { x0: 0.75, x1: 1.35, z0: 1.9, z1: 2.5, y0: 0.32, y1: 0.86, frozen: true }, // frozen block
+];
+// Draw far boxes first
+boxes.sort((a, b) => b.z0 - a.z0);
+
+const faces = (b: Box) => {
+  const out: { d: string; tone: 'front' | 'top' | 'side' }[] = [];
+  // Side face that points toward the centre line
+  if (b.x0 > 0) {
+    out.push({ d: [pt(b.x0, b.y0, b.z0), pt(b.x0, b.y0, b.z1), pt(b.x0, b.y1, b.z1), pt(b.x0, b.y1, b.z0)].join(' '), tone: 'side' });
+  } else if (b.x1 < 0) {
+    out.push({ d: [pt(b.x1, b.y0, b.z0), pt(b.x1, b.y0, b.z1), pt(b.x1, b.y1, b.z1), pt(b.x1, b.y1, b.z0)].join(' '), tone: 'side' });
+  }
+  if (b.y1 < cam) {
+    out.push({ d: [pt(b.x0, b.y1, b.z0), pt(b.x1, b.y1, b.z0), pt(b.x1, b.y1, b.z1), pt(b.x0, b.y1, b.z1)].join(' '), tone: 'top' });
+  }
+  out.push({ d: [pt(b.x0, b.y0, b.z0), pt(b.x1, b.y0, b.z0), pt(b.x1, b.y1, b.z0), pt(b.x0, b.y1, b.z0)].join(' '), tone: 'front' });
+  return out;
+};
+
+const frozen = boxes.find((b) => b.frozen)!;
+const shadow = {
+  cx: px((frozen.x0 + frozen.x1) / 2, (frozen.z0 + frozen.z1) / 2),
+  cy: py(0, (frozen.z0 + frozen.z1) / 2),
+  rx: (f * (frozen.x1 - frozen.x0)) / ((frozen.z0 + frozen.z1) / 2) / 1.6,
+};
+---
+
+<div class="range" aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" role="presentation">
+    <g class="floor">
+      {lanes.map((X) => <line x1={px(X, 1)} y1={H} x2={px(X, far)} y2={py(0, far)} />)}
+      {depths.map((Z) => <line x1="0" x2={W} y1={py(0, Z)} y2={py(0, Z)} />)}
+    </g>
+    <ellipse class="drop-shadow" cx={shadow.cx} cy={shadow.cy} rx={shadow.rx} ry={shadow.rx * 0.18} />
+    {
+      boxes.map((b) => (
+        <g class:list={['block', { frozen: b.frozen }]}>
+          {faces(b).map((face) => (
+            <polygon points={face.d} class={face.tone} />
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .range {
+    /* Full 3:1 scene on wide screens; on narrow ones keep the height and crop the sides */
+    height: clamp(11rem, 33.333vw, 30rem);
+    overflow: hidden;
+    border-top: 1px solid var(--block);
+    background: linear-gradient(var(--slab), var(--concrete) 30%);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .floor line {
+    stroke: var(--block);
+    stroke-width: 1.25;
+  }
+
+  .drop-shadow {
+    fill: var(--shadow);
+    opacity: 0.35;
+  }
+
+  .block .front { fill: #a3a9ab; }
+  .block .top { fill: #c9cdce; }
+  .block .side { fill: #868d90; }
+  .block polygon {
+    stroke: #747b7e;
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+
+  /* The frozen block: starts gray, then locks into stasis once on load */
+  .frozen polygon {
+    animation: freeze 0.5s ease-out 0.5s both;
+  }
+  .frozen .front { --to: #47b9d3; }
+  .frozen .top { --to: #8fd6e6; }
+  .frozen .side { --to: #2b97b0; }
+
+  @keyframes freeze {
+    to {
+      fill: var(--to);
+      stroke: var(--stasis-ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frozen polygon {
+      fill: var(--to);
+      stroke: var(--stasis-ink);
+    }
+  }
+</style>
